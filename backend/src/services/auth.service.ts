@@ -1,11 +1,12 @@
-import { IUser, IUserCreateDTO, ITokenPair } from '../interfaces/user.interface';
+import { IUser, IUserCreateDTO } from '../interfaces/user.interface';
+import { ITokenPair } from '../interfaces/token.interface';
 import { userService } from './user.service';
 import { passwordService } from './password.service';
 import { tokenService } from './token.service';
 import { tokenRepository } from '../repositories/token.repository';
 import { userRepository } from '../repositories/user.repository';
 import { ApiError } from '../errors/api.error';
-import { StatusCodesEnum } from '../enums/status-code.enum';
+import { StatusCodesEnum } from '../enums/status-codes.enum';
 import { IAuth } from '../interfaces/auth.interface';
 import { emailService } from './email.service';
 import { EmailEnum } from '../enums/email.enum';
@@ -15,8 +16,8 @@ import { ActionTokenTypeEnum } from '../enums/action-token-type.enum';
 
 export class AuthService {
     public async signUp(user: IUserCreateDTO): Promise<{ user: IUser, tokens: ITokenPair }> {
-        await this.userService.isEmailUnique(user.email);
-        const password = await this.passwordService.hashPassword(user.password);
+        await userService.isEmailUnique(user.email);
+        const password = await passwordService.hashPassword(user.password);
         const newUser = await userRepository.create({ ...user, password });
         const tokens = tokenService.generateTokens({
             userId: newUser._id,

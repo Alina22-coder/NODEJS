@@ -10,29 +10,28 @@ class UserRepository {
         return User.create(user);
     }
 
-    public getById(userId: string): Promise<IUser> {
+    public getById(userId: string): Promise<IUser | null> {
         return User.findById(userId);
     }
 
-    public updateById(userId: string, user: Partial<IUser>): Promise<IUser> {
-        return User.findByIdAndUpdate(userId, user);
+    public updateById(userId: string, user: Partial<IUser>): Promise<IUser | null> {
+        return User.findByIdAndUpdate(userId, user, { new: true });
     }
 
-    public deleteById(userId: string): Promise<IUser> {
+    public deleteById(userId: string): Promise<IUser | null> {
         return User.findByIdAndDelete(userId);
     }
 
-    public getByEmail(email: string): Promise<IUser> {
+    public getByEmail(email: string): Promise<IUser | null> {
         return User.findOne({ email });
-
     }
 
-    public blockUser(userId: string): Promise<IUser> {
-        return User.findByIdAndUpdate(userId, { isActive: false }, { new: true })
+    public blockUser(userId: string): Promise<IUser | null> {
+        return User.findByIdAndUpdate(userId, { isActive: false }, { new: true });
     }
 
-    public unBlockUser(userId: string): Promise<IUser> {
-        return User.findByIdAndUpdate(userId, { isActive: true }, { new: true })
+    public unBlockUser(userId: string): Promise<IUser | null> {
+        return User.findByIdAndUpdate(userId, { isActive: true }, { new: true });
     }
 }
 

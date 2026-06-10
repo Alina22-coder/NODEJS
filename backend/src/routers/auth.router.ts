@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { commonMiddleware } from '../middleware/commonMiddleware';
-import { authMiddleware } from '../middleware/authMiddleware';
-import { UserValidator } from '../validators/UserValidator';
+import { commonMiddleware } from '../middlewares/common.middleware';
+import { authMiddleware } from '../middlewares/auth.middleware';
+import { UserValidator } from '../validators/user.validator';
 import { authController } from '../controllers/auth.controller';
 import { AuthValidator } from '../validators/auth.validator';
-import { RecoveryValidator } from '../validators/RecoveryValidator';
+import { RecoveryValidator } from '../validators/recovery.validator';
 
 const router = Router();
 

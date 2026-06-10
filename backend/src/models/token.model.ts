@@ -1,11 +1,6 @@
 import { Schema, model } from 'mongoose';
 import { User } from './user.model';
-
-interface IToken {
-    accessToken: string;
-    refreshToken: string;
-    _userId: Schema.Types.ObjectId;
-}
+import { IToken } from '../interfaces/token.interface';
 
 const tokenSchema = new Schema({
     accessToken: { type: String, required: true },

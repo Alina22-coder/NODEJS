@@ -56,8 +56,8 @@ class UserController {
 
     public async blockUser(req: Request, res: Response, next: NextFunction) {
         try {
-            const { id: userId } = req.params;
-            const { userId: myId } = req.res.locals.tokenPayload as ITokenPayload;
+            const userId = req.params.id as string;
+            const { userId: myId } = res.locals.tokenPayload as ITokenPayload;
 
             if (userId === myId) {
                 throw new ApiError('Not permitted', StatusCodesEnum.FORBIDDEN);
@@ -73,8 +73,8 @@ class UserController {
 
     public async unBlockUser(req: Request, res: Response, next: NextFunction) {
         try {
-            const { id: userId } = req.params;
-            const { userId: myId } = req.res.locals.tokenPayload as ITokenPayload;
+            const userId = req.params.id as string;
+            const { userId: myId } = res.locals.tokenPayload as ITokenPayload;
 
             if (userId === myId) {
                 throw new ApiError('Not permitted', StatusCodesEnum.FORBIDDEN);

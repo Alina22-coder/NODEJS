@@ -1,5 +1,5 @@
 import { ApiError } from "../errors/api.error";
-import { StatusCodesEnum } from "../enums/status-code.enum";
+import { StatusCodesEnum } from "../enums/status-codes.enum";
 import type { IUser, IUserCreateDTO } from "../interfaces/user.interface";
 import { userRepository } from "../repositories/user.repository";
 
@@ -31,7 +31,7 @@ class UserService {
 
         }
 
-        return await userRepository.updateById(userId, user);
+        return (await userRepository.updateById(userId, user))!;
     }
 
     public async deleteById(userId: string): Promise<void> {
@@ -39,7 +39,6 @@ class UserService {
 
         if (!data) {
             throw new ApiError('User not found', StatusCodesEnum.NOT_FOUND)
-
         }
 
         await userRepository.deleteById(userId);
@@ -49,7 +48,7 @@ class UserService {
         const user = await userRepository.getByEmail(email);
 
         if (user) {
-            throw new ApiError('User is already exists', StatusCodesEnum.BAD_REQUEST)
+            throw new ApiError('User is already exists', StatusCodesEnum.BED_REQUEST)
         }
     }
 
@@ -58,15 +57,15 @@ class UserService {
         return user.isActive
     }
 
-    public blockUser(user_id: string): Promise<IUser> {
+    public blockUser(user_id: string): Promise<IUser | null> {
         return userRepository.blockUser(user_id)
     }
 
-    public unBlockUser(user_id: string): Promise<IUser> {
+    public unBlockUser(user_id: string): Promise<IUser | null> {
         return userRepository.unBlockUser(user_id)
     }
 
-    public getByEmail(email: string): Promise<IUser> {
+    public getByEmail(email: string): Promise<IUser | null> {
         return userRepository.getByEmail(email);
     }
 }

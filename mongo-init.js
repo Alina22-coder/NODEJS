@@ -3,7 +3,7 @@ db.createUser({
     pwd: 'fyEJnNWvUdYqXM2L',
     roles: [
         {
-            role: readWrite,
+            role: 'readWrite',
             db: 'nodejs-express'
         }
     ]

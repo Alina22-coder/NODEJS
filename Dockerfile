@@ -5,6 +5,8 @@ MAINTAINER Some Dev
 RUN mkdir /app
 WORKDIR /app
 
-COPY ./backend/packet.json .
+COPY ./backend/package.json .
 
 RUN npm i
+
+COPY ./backend .

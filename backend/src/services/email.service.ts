@@ -1,16 +1,17 @@
-import nodemailer from 'nodemailer'
-import config from '../config'
-import fs from 'node:fs/promises'
-import path from 'node:path'
+import fs from 'fs/promises'
+import path from 'path'
 
 import handlebars from 'handlebars'
+import nodemailer, { Transporter } from 'nodemailer'
+
 import { IEmailData } from '../constants/email.constants'
+import { config } from '../configs/config'
 
 class EmailService {
     private transporter: Transporter;
 
     constructor() {
-        this.transporter = nodemailer.createTransporter({
+        this.transporter = nodemailer.createTransport({
             service: "gmail",
             auth: {
                 user: config.EMAIL_USER,
@@ -36,8 +37,8 @@ class EmailService {
         return layoutTemplate({ body: childHtml });
     }
 
-    public async sendEmail(to: string, emailData: IEmailData  context: Record<string, any>): Promise<void> {
-        await this.transporter.sendMain({
+    public async sendEmail(to: string, emailData: IEmailData, context: Record<string, any>): Promise<void> {
+        await this.transporter.sendMail({
             to,
             subject: emailData.subject,
             html: await this._renderTemplate(emailData.tepmlate, context),

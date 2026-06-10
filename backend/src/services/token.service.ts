@@ -2,7 +2,7 @@ import { config } from "../configs/config";
 import { ITokenPair, ITokenPayload } from "../interfaces/token.interface";
 import jwt from "jsonwebtoken";
 import { ApiError } from "../errors/api.error";
-import { StatusCodesEnum } from "../enums/status-code.enum";
+import { StatusCodesEnum } from "../enums/status-codes.enum";
 import { tokenRepository } from "../repositories/token.repository";
 import { TokenTypeEnum } from "../enums/token-type.enum";
 import { ActionTokenTypeEnum } from "../enums/action-token-type.enum";
@@ -42,7 +42,7 @@ class TokenService {
                     break;
 
                 default:
-                    throw new ApiError('Invalid token type', StatusCodesEnum.BAD_REQUEST)
+                    throw new ApiError('Invalid token type', StatusCodesEnum.BED_REQUEST)
             }
 
             return jwt.verify(token, secret) as ITokenPayload;

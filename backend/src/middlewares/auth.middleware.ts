@@ -1,9 +1,8 @@
 import { Request, Response, NextFunction } from 'express'
-import { ApiError } from '../path/to/ApiError'
-import { StatusCodesEnum } from '../path/to/StatusCodesEnum'
-import { tokenService } from '../path/to/tokenService'
-import { IRefresh } from '../path/to/IRefresh'
-import { ITokenPayload } from '../path/to/ITokenPayload'
+import { ApiError } from '../errors/api.error'
+import { StatusCodesEnum } from '../enums/status-codes.enum'
+import { tokenService } from '../services/token.service'
+import { IRefresh, ITokenPayload } from '../interfaces/token.interface'
 import { RoleEnum } from '../enums/role.enum'
 import { userService } from '../services/user.service'
 import { TokenTypeEnum } from '../enums/token-type.enum'
@@ -34,7 +33,7 @@ class AuthMiddleware {
                 throw new ApiError('Account is not active', StatusCodesEnum.FORBIDDEN)
             }
 
-            req.res.locals.tokenPayload = tokenPayload;
+            res.locals.tokenPayload = tokenPayload;
 
             next()
         } catch (e) {
@@ -59,7 +58,7 @@ class AuthMiddleware {
                 throw new ApiError('Invalid token', StatusCodesEnum.FORBIDDEN)
             }
 
-            req.res.locals.tokenPayload = tokenPayload;
+            res.locals.tokenPayload = tokenPayload;
 
             next()
         } catch (e) {
@@ -70,7 +69,7 @@ class AuthMiddleware {
 
     public isAdmin(req: Request, res: Response, next: NextFunction) {
         try {
-            const { role } = req.res.locals.tokenPayload as ITokenPayload;
+            const { role } = res.locals.tokenPayload as ITokenPayload;
 
             if (role !== RoleEnum.ADMIN) {
                 throw new ApiError('No has permissions', StatusCodesEnum.FORBIDDEN);
