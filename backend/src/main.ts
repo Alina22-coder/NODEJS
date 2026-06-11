@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 import { config } from "./configs/config";
 import { ApiError } from "./errors/api.error";
 import { apiRouter } from "./routers/api.router";
+import { cronRunner } from "./crons";
 
 const app = express();
 
@@ -44,8 +45,9 @@ const dbConnection = async () => {
 const start = async () => {
     try {
         await dbConnection();
-        app.listen(config.PORT, () => {
+        app.listen(config.PORT, async () => {
             console.log(`Listening on port ${config.PORT}`);
+            await cronRunner();
         });
     } catch (e: any) {
         console.error("MongoDB Connection Error: ", e.message);
