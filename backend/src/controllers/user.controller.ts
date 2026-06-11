@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 
 import { StatusCodesEnum } from "../enums/status-codes.enum";
-import type { IUserUpdateDTO } from "../interfaces/user.interface";
+import type { IUserQuery, IUserUpdateDTO } from "../interfaces/user.interface";
 import { userService } from "../services/user.service";
 import { ITokenPayload } from "../interfaces/token.interface";
 import { ApiError } from "../errors/api.error";
@@ -9,10 +9,11 @@ import { ApiError } from "../errors/api.error";
 class UserController {
     public async getAll(req: Request, res: Response, next: NextFunction) {
         try {
-            const data = await userService.getAll();
+            const query = res.locals.query as IUserQuery;
+            const data = await userService.getAll(query);
             res.status(StatusCodesEnum.OK).json(data);
         } catch (e) {
-            next(e)
+            next(e);
         }
     }
 
@@ -28,7 +29,7 @@ class UserController {
             const data = await userService.getById(id);
             res.status(StatusCodesEnum.OK).json(data);
         } catch (e) {
-            next(e)
+            next(e);
         }
     }
 
@@ -39,7 +40,7 @@ class UserController {
             const updateUser = await userService.updateById(id, user);
             res.status(StatusCodesEnum.OK).json(updateUser);
         } catch (e) {
-            next(e)
+            next(e);
         }
     }
 
@@ -48,9 +49,8 @@ class UserController {
             const id = req.params.id as string;
             await userService.deleteById(id);
             res.status(StatusCodesEnum.NO_CONTENT).end();
-
         } catch (e) {
-            next(e)
+            next(e);
         }
     }
 
@@ -60,14 +60,13 @@ class UserController {
             const { userId: myId } = res.locals.tokenPayload as ITokenPayload;
 
             if (userId === myId) {
-                throw new ApiError('Not permitted', StatusCodesEnum.FORBIDDEN);
+                throw new ApiError("Not permitted", StatusCodesEnum.FORBIDDEN);
             }
 
             const data = await userService.blockUser(userId);
             res.status(StatusCodesEnum.OK).json(data);
-
         } catch (e) {
-            next(e)
+            next(e);
         }
     }
 
@@ -77,14 +76,13 @@ class UserController {
             const { userId: myId } = res.locals.tokenPayload as ITokenPayload;
 
             if (userId === myId) {
-                throw new ApiError('Not permitted', StatusCodesEnum.FORBIDDEN);
+                throw new ApiError("Not permitted", StatusCodesEnum.FORBIDDEN);
             }
 
             const data = await userService.unBlockUser(userId);
             res.status(StatusCodesEnum.OK).json(data);
-
         } catch (e) {
-            next(e)
+            next(e);
         }
     }
 }

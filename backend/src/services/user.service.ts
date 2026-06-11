@@ -1,11 +1,25 @@
 import { ApiError } from "../errors/api.error";
 import { StatusCodesEnum } from "../enums/status-codes.enum";
-import type { IUser, IUserCreateDTO } from "../interfaces/user.interface";
+import type {
+    IUser,
+    IUserCreateDTO,
+    IUserQuery,
+} from "../interfaces/user.interface";
 import { userRepository } from "../repositories/user.repository";
+import { IPaginatedResponse } from "../interfaces/paginated-response.interface";
 
 class UserService {
-    public getAll(): Promise<IUser[]> {
-        return userRepository.getAll();
+    public async getAll(query: IUserQuery): Promise<IPaginatedResponse<IUser>> {
+        const [data, totalItems] = await userRepository.getAll(query);
+        const totalPages = Math.ceil(totalItems / query.pageSize);
+
+        return {
+            totalItems,
+            totalPages,
+            prevPage: !!(query.page - 1),
+            nextPage: query.page + 1 <= totalPages,
+            data,
+        };
     }
 
     public create(user: IUserCreateDTO): Promise<IUser> {
@@ -16,19 +30,20 @@ class UserService {
         const user = await userRepository.getById(userId);
 
         if (!user) {
-            throw new ApiError('User not found', StatusCodesEnum.NOT_FOUND)
-
+            throw new ApiError("User not found", StatusCodesEnum.NOT_FOUND);
         }
 
         return user;
     }
 
-    public async updateById(userId: string, user: Partial<IUser>): Promise<IUser> {
+    public async updateById(
+        userId: string,
+        user: Partial<IUser>,
+    ): Promise<IUser> {
         const data = await userRepository.getById(userId);
 
         if (!data) {
-            throw new ApiError('User not found', StatusCodesEnum.NOT_FOUND)
-
+            throw new ApiError("User not found", StatusCodesEnum.NOT_FOUND);
         }
 
         return (await userRepository.updateById(userId, user))!;
@@ -38,7 +53,7 @@ class UserService {
         const data = await userRepository.getById(userId);
 
         if (!data) {
-            throw new ApiError('User not found', StatusCodesEnum.NOT_FOUND)
+            throw new ApiError("User not found", StatusCodesEnum.NOT_FOUND);
         }
 
         await userRepository.deleteById(userId);
@@ -48,21 +63,24 @@ class UserService {
         const user = await userRepository.getByEmail(email);
 
         if (user) {
-            throw new ApiError('User is already exists', StatusCodesEnum.BED_REQUEST)
+            throw new ApiError(
+                "User is already exists",
+                StatusCodesEnum.BED_REQUEST,
+            );
         }
     }
 
     public async isActive(id: string): Promise<boolean> {
         const user = await this.getById(id);
-        return user.isActive
+        return user.isActive;
     }
 
     public blockUser(user_id: string): Promise<IUser | null> {
-        return userRepository.blockUser(user_id)
+        return userRepository.blockUser(user_id);
     }
 
     public unBlockUser(user_id: string): Promise<IUser | null> {
-        return userRepository.unBlockUser(user_id)
+        return userRepository.unBlockUser(user_id);
     }
 
     public getByEmail(email: string): Promise<IUser | null> {

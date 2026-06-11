@@ -7,7 +7,11 @@ import { authMiddleware } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
-router.get("/", userController.getAll);
+router.get(
+    "/",
+    commonMiddleware.query(UserValidator.query),
+    userController.getAll,
+);
 
 router.get("/:id", commonMiddleware.isValidate("id"), userController.getById);
 
@@ -32,9 +36,18 @@ router.delete(
     userController.deleteById,
 );
 
-router.patch('/:id/block', authMiddleware.checkAccessToken, authMiddleware.isAdmin, userController.blockUser);
+router.patch(
+    "/:id/block",
+    authMiddleware.checkAccessToken,
+    authMiddleware.isAdmin,
+    userController.blockUser,
+);
 
-router.patch('/:id/unblock', authMiddleware.checkAccessToken, authMiddleware.isAdmin, userController.unBlockUser);
-
+router.patch(
+    "/:id/unblock",
+    authMiddleware.checkAccessToken,
+    authMiddleware.isAdmin,
+    userController.unBlockUser,
+);
 
 export const userRouter = router;

@@ -26,7 +26,20 @@ class CommonMiddleware {
                 req.body = await validator.validateAsync(req.body);
                 next();
             } catch (e: any) {
-                next(new ApiError(e.details[0].message, 400));
+                const message = e.details?.[0]?.message ?? e.message ?? "Validation error";
+                next(new ApiError(message, 400));
+            }
+        };
+    }
+
+    public query(validator: ObjectSchema) {
+        return async (req: Request, res: Response, next: NextFunction) => {
+            try {
+                res.locals.query = await validator.validateAsync(req.query);
+                next();
+            } catch (e: any) {
+                const message = e.details?.[0]?.message ?? e.message ?? "Validation error";
+                next(new ApiError(message, 400));
             }
         };
     }

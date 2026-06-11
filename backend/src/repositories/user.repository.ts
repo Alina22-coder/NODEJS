@@ -1,9 +1,17 @@
-import type { IUser, IUserCreateDTO } from "../interfaces/user.interface";
+import type {
+    IUser,
+    IUserCreateDTO,
+    IUserQuery,
+} from "../interfaces/user.interface";
 import { User } from "../models/user.model";
 
 class UserRepository {
-    public getAll(): Promise<IUser[]> {
-        return User.find();
+    public getAll(query: IUserQuery): Promise<[IUser[], number]> {
+        const skip = query.pageSize * (query.page - 1);
+        return Promise.all([
+            User.find().limit(query.pageSize).skip(skip),
+            User.countDocuments(),
+        ]);
     }
 
     public create(user: IUserCreateDTO): Promise<IUser> {
@@ -14,7 +22,10 @@ class UserRepository {
         return User.findById(userId);
     }
 
-    public updateById(userId: string, user: Partial<IUser>): Promise<IUser | null> {
+    public updateById(
+        userId: string,
+        user: Partial<IUser>,
+    ): Promise<IUser | null> {
         return User.findByIdAndUpdate(userId, user, { new: true });
     }
 
@@ -27,11 +38,19 @@ class UserRepository {
     }
 
     public blockUser(userId: string): Promise<IUser | null> {
-        return User.findByIdAndUpdate(userId, { isActive: false }, { new: true });
+        return User.findByIdAndUpdate(
+            userId,
+            { isActive: false },
+            { new: true },
+        );
     }
 
     public unBlockUser(userId: string): Promise<IUser | null> {
-        return User.findByIdAndUpdate(userId, { isActive: true }, { new: true });
+        return User.findByIdAndUpdate(
+            userId,
+            { isActive: true },
+            { new: true },
+        );
     }
 }
 
