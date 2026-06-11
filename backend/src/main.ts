@@ -9,10 +9,14 @@ import { ApiError } from "./errors/api.error";
 import { apiRouter } from "./routers/api.router";
 import { cronRunner } from "./crons";
 
+import { swaggerDocument, swaggerUI } from "./configs/swagger.config";
+
 const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use("/docs", swaggerUI.serve, swaggerUI.setup(swaggerDocument));
 
 app.use("/", apiRouter);
 
